@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
-import { Laptop, LayoutDashboard, LogOut, Menu, X } from 'lucide-react'
+import { LayoutDashboard, LogOut, Menu, X } from 'lucide-react'
 import { modules } from '../modules'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
@@ -29,9 +29,6 @@ export default function Layout() {
             <m.icon size={18} /> {m.shortTitle}
           </NavLink>
         ))}
-        <NavLink to="/coe" className={linkClass} onClick={() => setOpen(false)}>
-          <Laptop size={18} /> Pinjaman Peralatan CoE
-        </NavLink>
       </div>
       <div className="border-t border-teal-800 p-3">
         <p className="truncate px-3 pb-2 text-xs text-teal-200">{session?.user.email}</p>

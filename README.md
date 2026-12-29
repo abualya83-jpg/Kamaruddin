@@ -15,7 +15,6 @@ Web app Unit Sumber dan Teknologi Pendidikan (USTP), Pejabat Pendidikan Daerah K
 | 5 | Rekod peminjaman aset USTP | `pinjaman_aset` |
 | 6 | Arkib kertas kerja & minit mesyuarat (muat naik fail) | `arkib_dokumen` |
 | 7 | Rekod pergerakan pegawai | `pergerakan_pegawai` |
-| 8 | Sistem Peminjaman Peralatan CoE, borang KEW.PA-9 (`/coe`) | `coe_pinjaman`, `coe_peralatan` |
 
 Dashboard memaparkan program akan datang, tempahan bilik hari ini, pegawai di luar pejabat dan aset lewat dipulangkan.
 
@@ -29,8 +28,8 @@ npm run dev
 
 ## Setup Supabase (sekali sahaja)
 
-1. Jalankan semua SQL dalam `supabase/migrations/` mengikut turutan nama fail
-   (Supabase → SQL Editor, atau `supabase db push`). Ini mencipta semua jadual, polisi RLS dan bucket storan `dokumen`.
+1. Jalankan SQL dalam `supabase/migrations/20261030000000_init.sql`
+   (Supabase → SQL Editor, atau `supabase db push`). Ini mencipta 7 jadual, polisi RLS dan bucket storan `dokumen`.
 2. Daftar pengguna: Supabase → Authentication → Users → **Add user**.
    Hanya pengguna yang didaftarkan boleh log masuk dan mengakses data.
 

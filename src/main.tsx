@@ -3,7 +3,6 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { AuthProvider } from './lib/auth'
 import App from './App'
-import '@fontsource-variable/plus-jakarta-sans'
 import './index.css'
 
 createRoot(document.getElementById('root')!).render(
