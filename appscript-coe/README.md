@@ -13,6 +13,21 @@ Borang KEW.PA-9: simpan, kemas kini, padam dan cetak. Data disimpan dalam Google
 
 Selepas mengubah kod: **Deploy → Manage deployments → Edit → New version**.
 
+## Push dengan clasp (dari komputer sendiri)
+
+Perlukan Node.js 20+ dan Apps Script API dihidupkan di https://script.google.com/home/usersettings
+
+```bash
+npm install -g @google/clasp
+clasp login
+cd appscript-coe
+clasp create --type sheets --title "Pinjaman Peralatan CoE"   # kali pertama sahaja
+clasp push -f
+clasp open-script
+```
+
+Repo ini awam: tetapkan `KATA_LALUAN` pada salinan komputer sahaja, jangan commit.
+
 ## Naik taraf daripada versi terdahulu
 
 Gantikan isi `Code.gs` dan `Index.html` (tetapkan semula `KATA_LALUAN`), kemudian deploy **New version**.
