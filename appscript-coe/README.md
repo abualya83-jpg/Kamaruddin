@@ -13,6 +13,11 @@ Borang KEW.PA-9: simpan, kemas kini, padam dan cetak. Data disimpan dalam Google
 
 Selepas mengubah kod: **Deploy → Manage deployments → Edit → New version**.
 
+## Naik taraf daripada versi terdahulu
+
+Gantikan isi `Code.gs` dan `Index.html` (tetapkan semula `KATA_LALUAN`), kemudian deploy **New version**.
+Lajur `gambar_kecil` dan helaian `Gambar` ditambah secara automatik; data sedia ada kekal.
+
 ## Perkara penting
 
 - Jika `KATA_LALUAN` kosong, sesiapa yang mempunyai akses kepada URL boleh melihat, mengubah dan memadam data.

@@ -23,8 +23,13 @@ const MEDAN_ALAT = ['no_siri', 'keterangan', 'pengeluar', 'keadaan', 'catatan'];
 // "senarai_peralatan" untuk dibaca manusia; sistem membaca "data_item".
 const HELAIAN = {
   Pinjaman: ['id'].concat(MEDAN_BORANG, ['senarai_peralatan', 'data_item', 'dikemas_kini']),
-  Peralatan: ['id'].concat(MEDAN_ALAT),
+  Peralatan: ['id'].concat(MEDAN_ALAT, ['gambar_kecil']),
+  // Gambar penuh diasingkan supaya senarai peralatan kekal pantas; "id" ialah id peralatan.
+  Gambar: ['id', 'data'],
 };
+
+// Had satu sel Google Sheets ialah 50,000 aksara.
+const HAD_GAMBAR = 48000;
 
 function doGet() {
   return HtmlService.createHtmlOutputFromFile('Index')
@@ -34,7 +39,7 @@ function doGet() {
 
 /** Jalankan sekali dari editor untuk memberi kebenaran dan mencipta helaian. */
 function persediaan() {
-  denganKunci_(function () { helaian_('Pinjaman'); helaian_('Peralatan'); });
+  denganKunci_(function () { Object.keys(HELAIAN).forEach(helaian_); });
   Logger.log('Siap. Google Sheets: ' + buku_().getUrl());
 }
 
@@ -69,23 +74,42 @@ function padamBorang(kata, id) {
   return denganKunci_(function () { padam_('Pinjaman', id); return semuaData_(); });
 }
 
-function simpanAlat(kata, id, alat) {
+/** gambar: null = kekalkan, '' = buang, { besar, kecil } = gambar baharu (JPEG data URL). */
+function simpanAlat(kata, id, alat, gambar) {
   semakKata_(kata);
+  if (gambar) { semakGambar_(gambar.besar); semakGambar_(gambar.kecil); }
   return denganKunci_(function () {
     const a = ambil_(alat, MEDAN_ALAT);
     if (!a.no_siri || !a.keterangan) throw new Error('Sila isi no. siri dan keterangan aset.');
     if (['Baik', 'Rosak', 'Dilupuskan'].indexOf(a.keadaan) < 0) a.keadaan = 'Baik';
-    const sama = baca_('Peralatan').some(function (r) { return r.id !== id && siri_(r.no_siri) === siri_(a.no_siri); });
+    const semua = baca_('Peralatan');
+    const sama = semua.some(function (r) { return r.id !== id && siri_(r.no_siri) === siri_(a.no_siri); });
     if (sama) throw new Error('No. siri ini sudah ada dalam inventori.');
+    const asal = semua.filter(function (r) { return r.id === id; })[0];
     a.id = id || Utilities.getUuid();
+    a.gambar_kecil = gambar ? gambar.kecil : gambar === '' || !asal ? '' : asal.gambar_kecil;
     tulis_('Peralatan', a, !!id);
+    if (gambar) tulis_('Gambar', { id: a.id, data: gambar.besar }, ada_('Gambar', a.id));
+    else if (gambar === '' && ada_('Gambar', a.id)) padam_('Gambar', a.id);
     return semuaData_();
   });
 }
 
 function padamAlat(kata, id) {
   semakKata_(kata);
-  return denganKunci_(function () { padam_('Peralatan', id); return semuaData_(); });
+  return denganKunci_(function () {
+    padam_('Peralatan', id);
+    if (ada_('Gambar', id)) padam_('Gambar', id);
+    return semuaData_();
+  });
+}
+
+function ambilGambar(kata, id) {
+  semakKata_(kata);
+  return denganKunci_(function () {
+    const g = baca_('Gambar').filter(function (r) { return r.id === id; })[0];
+    return g ? g.data : '';
+  });
 }
 
 /* ---------- Semakan ---------- */
@@ -94,6 +118,12 @@ function semakKata_(kata) {
   if (KATA_LALUAN && kata !== KATA_LALUAN) {
     if (kata) Utilities.sleep(1500);
     throw new Error('PERLU_KATA_LALUAN');
+  }
+}
+
+function semakGambar_(g) {
+  if (typeof g !== 'string' || g.length > HAD_GAMBAR || !/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(g)) {
+    throw new Error('Gambar tidak sah atau terlalu besar.');
   }
 }
 
@@ -201,7 +231,7 @@ function buku_() {
 function helaian_(nama) {
   const buku = buku_();
   let h = buku.getSheetByName(nama);
-  if (h) return h;
+  if (h) return lengkapLajur_(h, nama);
   h = buku.insertSheet(nama);
   h.getRange(1, 1, 1, HELAIAN[nama].length).setValues([HELAIAN[nama]]).setFontWeight('bold');
   h.setFrozenRows(1);
@@ -216,6 +246,20 @@ function helaian_(nama) {
   }
   return h;
 }
+
+/** Menambah lajur baharu pada helaian yang dicipta oleh versi lama. */
+function lengkapLajur_(h, nama) {
+  const lebar = h.getLastColumn();
+  const tajuk = h.getRange(1, 1, 1, lebar).getDisplayValues()[0];
+  const kurang = HELAIAN[nama].filter(function (t) { return tajuk.indexOf(t) < 0; });
+  if (kurang.length) {
+    if (h.getMaxColumns() < lebar + kurang.length) h.insertColumnsAfter(h.getMaxColumns(), lebar + kurang.length - h.getMaxColumns());
+    h.getRange(1, lebar + 1, 1, kurang.length).setValues([kurang]).setFontWeight('bold');
+  }
+  return h;
+}
+
+function ada_(nama, id) { return baca_(nama).some(function (r) { return r.id === id; }); }
 
 function baca_(nama) {
   const nilai = helaian_(nama).getDataRange().getDisplayValues();
